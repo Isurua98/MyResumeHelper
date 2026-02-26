@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    /* --- MODERN RESET & VARIABLES --- */
+    :root {
+      --bg-color: #0f1115;
+      --surface-color: #1a1d23;
+      --input-bg: #22262e;
+      --border-color: #2f3640;
+      --primary-gradient: linear-gradient(135deg, #00b09b, #96c93d);
+      --primary-solid: #00b09b;
+      --danger-color: #ff4757;
+      --text-main: #eceff1;
+      --text-dim: #94a3b8;
+      --glow-shadow: 0 0 10px rgba(0, 176, 155, 0.3);
+    }
+
+    body {
+      width: 460px; /* Slightly wider for breathing room */
+      padding: 0;
+      margin: 0;
+      font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* --- SCROLLBAR --- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-color); }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+    /* --- TOP NAVIGATION BAR --- */
+    .nav-bar {
+        display: flex;
+        background-color: var(--surface-color);
+        padding: 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        position: sticky; top: 0; z-index: 10;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .nav-item {
+        flex: 1;
+        text-align: center;
+        padding: 15px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-dim);
+        background: transparent;
+        border: none;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .nav-item:hover { color: #fff; background-color: rgba(255,255,255,0.02); }
+    .nav-item.active { 
+        color: var(--primary-solid);
+        border-bottom-color: var(--primary-solid);
+        background: linear-gradient(to bottom, transparent 90%, rgba(0, 176, 155, 0.1));
+    }
+
+    /* --- SECTIONS --- */
+    .section-view { display: none; padding: 25px; padding-top: 20px; animation: fadeIn 0.3s ease-in-out; }
+    .section-view.active { display: block; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- HEADERS --- */
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h2 { 
+        margin: 0; 
+        background: var(--primary-gradient); 
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 18px; 
+        font-weight: 800;
+        letter-spacing: 1px; 
+    }
+    
+    /* --- INPUTS --- */
+    .input-group { margin-bottom: 15px; position: relative; }
+    label { 
+        display: block; margin-bottom: 6px; font-weight: 600; font-size: 11px; 
+        color: var(--primary-solid); text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    
+    textarea {
+      width: 100%; height: 45px; 
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color); 
+      color: #fff; padding: 10px;
+      border-radius: 8px; resize: vertical; box-sizing: border-box; font-size: 12px;
+      transition: all 0.2s;
+      font-family: 'Consolas', monospace; /* Better for code/keywords */
+    }
+    textarea.tall { height: 140px; }
+    textarea:focus { 
+        outline: none; 
+        border-color: var(--primary-solid); 
+        box-shadow: var(--glow-shadow);
+        background-color: #2a2f38;
+    }
+
+    /* --- BUTTONS --- */
+    .btn-container { display: flex; gap: 12px; margin-top: 20px; margin-bottom: 20px; }
+    .action-btn {
+      flex: 1; padding: 12px; border: none; border-radius: 6px;
+      font-weight: 700; cursor: pointer; font-size: 12px;
+      background: var(--primary-gradient);
+      color: #0f1115;
+      text-transform: uppercase;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+    .action-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0, 176, 155, 0.4); }
+    .action-btn:active { transform: translateY(0); }
+    
+    /* Secondary/Copy Button Style */
+    #copyBtn, #kgCopyBtn { 
+        background: linear-gradient(135deg, #3a7bd5, #00d2ff); 
+        color: white; 
+        display: none; 
+    }
+
+    /* Mini/Clear Buttons */
+    .mini-btn { 
+        background: rgba(255, 71, 87, 0.1); 
+        color: var(--danger-color); 
+        border: 1px solid var(--danger-color); 
+        padding: 6px 12px; 
+        border-radius: 4px; font-size: 10px; cursor: pointer; font-weight: bold;
+        transition: all 0.2s;
+    }
+    .mini-btn:hover { background: var(--danger-color); color: white; }
+
+    /* --- SETTINGS & TABS --- */
+    .settings-area { 
+        border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 15px;
+        background: rgba(255,255,255,0.02); border-radius: 8px; padding: 10px;
+    }
+    .prompt-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+        background: var(--surface-color); color: var(--text-dim); border: 1px solid var(--border-color); 
+        padding: 8px; font-size: 10px; cursor: pointer; border-radius: 6px; flex: 1;
+        transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--primary-solid); color: #fff; }
+    .tab-btn.active { 
+        background: rgba(0, 176, 155, 0.2); 
+        color: var(--primary-solid); 
+        border-color: var(--primary-solid); 
+        font-weight: bold;
+    }
+
+    /* Lock Switch */
+    .toggle-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .lock-switch { font-size: 11px; display: flex; align-items: center; cursor: pointer; color: var(--text-dim); }
+    .lock-switch input { margin-right: 5px; accent-color: var(--primary-solid); }
+    
+    #promptBox { 
+        height: 100px; font-size: 10px; background-color: #1a1d23; border: 1px dashed #444; 
+    }
+    #promptBox.locked { background-color: #121418; color: #555; border-style: solid; cursor: not-allowed; }
+
+    /* --- HISTORY --- */
+    .history-area { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
+    .history-label { font-size: 10px; color: var(--text-dim); margin-bottom: 8px; font-weight: bold; letter-spacing: 0.5px; }
+    .history-item { 
+        background: var(--surface-color); padding: 10px; margin-bottom: 8px; 
+        border-radius: 6px; font-size: 11px; cursor: pointer; border: 1px solid var(--border-color);
+        transition: all 0.2s; position: relative; overflow: hidden;
+    }
+    .history-item:hover { 
+        border-color: var(--primary-solid); 
+        background: rgba(0, 176, 155, 0.05);
+        transform: translateX(3px);
+    }
+    .history-time { color: var(--primary-solid); font-size: 9px; display: block; margin-bottom: 3px; font-weight: bold;}
+
+    #hiddenOutput { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+
+  <div class="nav-bar">
+      <button class="nav-item active" id="navResume">Resume Builder</button>
+      <button class="nav-item" id="navKeywords">Keyword Gen</button>
+  </div>
+
+  <div id="viewResume" class="section-view active">
+    <div class="header-row">
+        <h2>MERGE INPUTS</h2>
+        <button id="clearBtn" class="mini-btn">RESET ALL</button>
+    </div>
+
+    <div class="input-group">
+      <label>Resume Content</label>
+      <textarea id="resumeInput" placeholder="Paste your current resume here..."></textarea>
+    </div>
+    <div class="input-group">
+      <label>Cover Letter</label>
+      <textarea id="coverInput" placeholder="Paste your cover letter (optional)..."></textarea>
+    </div>
+    <div class="input-group">
+      <label>Job Description</label>
+      <textarea id="jdInput" placeholder="Paste the target JD here..."></textarea>
+    </div>
+    <div class="input-group">
+      <label>ATS Keywords</label>
+      <textarea id="keywordsInput" placeholder="Paste generated keywords here..."></textarea>
+    </div>
+    <div class="input-group">
+      <label>Custom Notes</label>
+      <textarea id="notesInput" placeholder="Any extra instructions for the AI..."></textarea>
+    </div>
+
+    <div class="btn-container">
+      <button id="runBtn" class="action-btn">🚀 Merge & Run</button>
+      <button id="copyBtn" class="action-btn">📋 Copy Result</button>
+    </div>
+
+    <div class="history-area" id="historySection" style="display:none;">
+        <div class="history-label">RECENT ACTIVITY</div>
+        <div id="historyList"></div>
+    </div>
+
+    <div class="settings-area">
+      <div class="toggle-header">
+        <div class="prompt-tabs">
+            <button class="tab-btn active" id="p1Btn">Main Prompt</button>
+            <button class="tab-btn" id="p2Btn">Gap Analysis</button>
+        </div>
+        <label class="lock-switch"><input type="checkbox" id="lockPrompt" checked> Lock Template</label>
+      </div>
+      <textarea id="promptBox" class="locked" disabled></textarea>
+    </div>
+  </div>
+
+  <div id="viewKeywords" class="section-view">
+    <div class="header-row">
+        <h2>EXTRACT KEYWORDS</h2>
+        <button id="kgClearBtn" class="mini-btn">RESET</button>
+    </div>
+
+    <div class="input-group">
+        <label>Target Job Description</label>
+        <textarea id="kgJdInput" class="tall" placeholder="Paste the full Job Description here to extract exact keywords..."></textarea>
+    </div>
+
+    <div class="btn-container">
+        <button id="kgRunBtn" class="action-btn">✨ Generate Prompt</button>
+        <button id="kgCopyBtn" class="action-btn">📋 Copy Prompt</button>
+    </div>
+    
+    <div class="input-group">
+        <label>System Prompt Preview</label>
+        <textarea id="kgOutputBox" class="tall" readonly style="color:#777; font-family:monospace; font-size:10px;"></textarea>
+    </div>
+  </div>
+
+  <textarea id="hiddenOutput"></textarea>
+  <script src="popup.js"></script>
+</body>
+</html>
